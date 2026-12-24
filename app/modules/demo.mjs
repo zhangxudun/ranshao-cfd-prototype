@@ -1,1 +1,8 @@
-export default {规约版本:'演示',问题:{工况:'虚构设计点',温度_K:300},几何:{宽度_m:17,深度_m:14,高度_m:68},求解模型:{最大迭代步:500},边界:{给煤量_kg_s:30,出口表压_Pa:-80,配风:[0.25,0.55,0.2]},观测量:[{名称:'出口温度',单位:'K'}],考核:{参考值_K:1100,容差_K:60}};
+import 几何 from '../data/geometry-350.mjs';
+const title='350MW超临界燃煤锅炉 · 仅几何规约';
+document.querySelector('header').textContent='燃烧 CFD / '+title+' · 只读';
+const reset=document.getElementById('reset'),status=document.getElementById('statusLine');reset.textContent='恢复350MW几何';reset.nextElementSibling;
+document.querySelector('main small').textContent='导入仅供②查看，不改变①。仅使用允许展示的文件。';
+new MutationObserver(()=>{if(status.textContent.startsWith('虚构样例 · '))status.textContent=status.textContent.replace('虚构样例',title)}).observe(status,{childList:true});
+queueMicrotask(()=>document.querySelector('nav button').click());
+export default {几何};
