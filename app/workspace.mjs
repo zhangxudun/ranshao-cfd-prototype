@@ -1,0 +1,10 @@
+import {mount as render} from './geo.mjs';
+export function mount(root){
+root.innerHTML=`<style>.geo{display:grid;grid-template-columns:21% 1fr 23%;gap:10px;background:#edf2f8}.geo>div{background:white;padding:12px;min-width:0;overflow-wrap:anywhere}.geo button[aria-pressed=true]{background:#165ca3;color:white}.geo summary{cursor:pointer;padding:6px}.geo details button{display:block;width:100%;text-align:left;padding:5px}.geo details{margin-left:7px}.geo .tree{max-height:72vh;overflow:auto}@media(max-width:850px){.geo{grid-template-columns:100%}.geo .tree{max-height:28vh}}</style><div class=geo><div class=tree><h3>工程对象</h3></div><div class=model></div><div><h3>对象属性</h3><strong></strong><output></output><small>虚构数据 · 只读<br>尚未关联导入规约</small></div></div>`;
+const get=s=>root.querySelector(s),tree=get('.tree'),model=get('.model'),panel=get('.geo>div:last-child output');render(model);
+const list=get('select'),info=get('.model output'),buttons=[];list.hidden=info.hidden=true;
+function group(parent,label){const d=document.createElement('details'),s=document.createElement('summary');s.textContent=label;d.append(s);d.open=true;parent.append(d);return d}
+function add(parent,i,label){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{list.selectedIndex=i;list.dispatchEvent(new Event('change'));sync()};parent.append(b);buttons[i]=b}
+add(tree,0,'炉膛总览');for(let wall=0;wall<2;wall++){const side=group(tree,wall?'后墙':'前墙');for(let level=0;level<3;level++){const layer=group(side,['燃烧器 · 20 m','燃烧器 · 24 m','燃尽风 · 34 m'][level]);for(let col=1;col<=3;col++){const i=wall*9+level*3+col;add(layer,i,list.options[i].text)}}}
+function sync(){const i=list.selectedIndex;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));for(let p=buttons[i].parentElement;p!==tree;p=p.parentElement)p.open=true;get('strong').textContent=list.options[i].text;panel.textContent=info.textContent;const b=buttons[i].getBoundingClientRect(),t=tree.getBoundingClientRect();if(b.top<t.top||b.bottom>t.bottom)tree.scrollTop+=b.top-t.top-t.height/2}
+get('svg').addEventListener('pointerup',()=>queueMicrotask(sync));sync()}
